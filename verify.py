@@ -581,8 +581,13 @@ def validate_controls(controls, by_cp):
         wperpe = s1["species"][1]["work_eperp"]
         wperpe_pre = s1["species"][1]["work_eperp_pre"]
         je_e = trap_int(d["series"], 1, "JdotE")
-        u_i = max(-s["species"][0]["ux_sin1"] for s in d["series"])
-        u_e = max(-s["species"][1]["ux_sin1"] for s in d["series"])
+        u_i_vals = [-s["species"][0]["ux_sin1"] for s in d["series"]]
+        u_e_vals = [-s["species"][1]["ux_sin1"] for s in d["series"]]
+        idx_ui_max = max(range(len(u_i_vals)), key=lambda k: u_i_vals[k])
+        idx_ue_max = max(range(len(u_e_vals)), key=lambda k: u_e_vals[k])
+        u_i = u_i_vals[idx_ui_max]
+        u_e = u_e_vals[idx_ue_max]
+        f0 = s0["flux_range"]
         jzsm_i = max(s["species"][0]["jet_max_zsm"] for s in d["series"][1:])
         jzsm_e = max(s["species"][1]["jet_max_zsm"] for s in d["series"][1:])
         jraw_i = max(s["species"][0]["jet_max"] for s in d["series"][1:])
@@ -616,12 +621,22 @@ def validate_controls(controls, by_cp):
             "work_e_eperp": wperpe,
             "work_e_eperp_pre_diff": wperpe_pre - wperpe,
             "JdotE_int_e": je_e,
+            "F0": f0,
             "dF": dF,
+            "dF_over_F0": dF / f0 if f0 != 0.0 else None,
             "dpsi_XO": dpsi,
             "Rpk_Bx2": r_pk,
             "EzXO_pk_Bx2": ez_xo_pk,
             "u_out_i": u_i,
             "u_out_e": u_e,
+            "t_u_out_i_max": d["series"][idx_ui_max]["t"],
+            "t_u_out_e_max": d["series"][idx_ue_max]["t"],
+            "u_out_i_at_pke": u_i_vals[idx_ue_max],
+            "u_out_e_at_pke": u_e_vals[idx_ue_max],
+            "u_out_ratio_at_pke": (u_i_vals[idx_ue_max] / u_e_vals[idx_ue_max]) if u_e_vals[idx_ue_max] != 0.0 else None,
+            "u_out_i_end": u_i_vals[-1],
+            "u_out_e_end": u_e_vals[-1],
+            "u_out_ratio_end": (u_i_vals[-1] / u_e_vals[-1]) if u_e_vals[-1] != 0.0 else None,
             "jet_zsm_i": jzsm_i,
             "jet_zsm_e": jzsm_e,
             "jet_raw_i": jraw_i,
@@ -795,6 +810,162 @@ def validate_controls(controls, by_cp):
             rec["mean_reduction_frac"] = 1.0 - rec["mean"] / base["mean"]
             rec["end_signed_change_frac"] = 1.0 - rec["dEb_end"] / base["dEb_end"]
 
+    # Separate-species time maxima vs common-time (peak-e, peak-i, terminal) outflow ratios
+    def outflow_timing_entry(nm):
+        r = runs[nm]
+        cfg = r["cfg"]
+        ky = 2.0 * math.pi / (cfg["ny"] * cfg["dx"])
+        th = math.tanh(1.0 / (ky * cfg["delta"]))
+        va = cfg["B0"] * th / math.sqrt(1.0 + cfg["ns"] * (1.0 - th * th))
+        ser = r["series"]
+        ts = [s["t"] for s in ser]
+        ui = [-s["species"][0]["ux_sin1"] for s in ser]
+        ue = [-s["species"][1]["ux_sin1"] for s in ser]
+        ii = max(range(len(ser)), key=lambda k: ui[k])
+        ie = max(range(len(ser)), key=lambda k: ue[k])
+        return {
+            "Lx": cfg["nx"] * cfg["dx"],
+            "Ly": cfg["ny"] * cfg["dx"],
+            "guide": cfg["guide"],
+            "t_end": ts[-1],
+            "VA_lobe": va,
+            "u_i_sep_max_VA": ui[ii] / va,
+            "t_u_i_max": ts[ii],
+            "u_e_sep_max_VA": ue[ie] / va,
+            "t_u_e_max": ts[ie],
+            "ratio_sep_max": ui[ii] / ue[ie],
+            "same_peak_snap": (ii == ie),
+            "t_pke": ts[ie],
+            "u_i_at_pke_VA": ui[ie] / va,
+            "u_e_at_pke_VA": ue[ie] / va,
+            "ratio_at_pke": ui[ie] / ue[ie],
+            "t_pki": ts[ii],
+            "u_i_at_pki_VA": ui[ii] / va,
+            "u_e_at_pki_VA": ue[ii] / va,
+            "ratio_at_pki": (ui[ii] / ue[ii]) if ue[ii] != 0.0 else None,
+            "u_i_end_VA": ui[-1] / va,
+            "u_e_end_VA": ue[-1] / va,
+            "ratio_end": (ui[-1] / ue[-1]) if ue[-1] != 0.0 else None,
+            "bz_hall_q_max": max(abs(s["bz_hall_q"]) for s in ser),
+        }
+
+    outflow_timing = {
+        "s2d_ly6_g025": {
+            nm: outflow_timing_entry(nm)
+            for nm in (
+                "s2d_g025_nx48_p64_fix",
+                "s2d_g025_nx80_p64_fix",
+                "s2d_g025_nx112_p64_fix",
+                "s2d_g025_nx144_p64_fix",
+                "s2d_g025_nx192_p64_fix",
+                "s2d_g025_nx256_p64_fix",
+            )
+        },
+        "s2d_ly6_g100": {
+            nm: outflow_timing_entry(nm)
+            for nm in (
+                "s2d_g100_nx48_p64_fix",
+                "s2d_g100_nx80_p64_fix",
+                "s2d_g100_nx112_p64_fix",
+                "s2d_g100_nx144_p64_fix",
+                "s2d_g100_nx192_p64_fix",
+                "s2d_g100_nx256_p64_fix",
+            )
+        },
+        "s2d_ly12": {
+            nm: outflow_timing_entry(nm)
+            for nm in (
+                "s2d_ly12_g025_nx80_p64_fix",
+                "s2d_ly12_g025_nx144_p64_fix",
+                "s2d_ly12_g100_nx80_p64_fix",
+                "s2d_ly12_g100_nx144_p64_fix",
+            )
+        },
+        "c3d_p32_fix": {
+            nm: outflow_timing_entry(nm)
+            for nm in (
+                "c0_3d_p32_fix",
+                "c1_3d_p32_fix_t83",
+                "c2_3d_p32_fix_t50",
+                "c3_3d_p32_fix_t45",
+                "c4_3d_p32_fix",
+                "c5_3d_p32_fix_t83",
+                "c6_3d_p32_fix_t50",
+                "c7_3d_p32_fix_t45",
+            )
+        },
+    }
+
+    # Ly=6 -> Ly=12 comparison exposing the pert_mode=1 doubled seed By and initial flux F(0)
+    def ly_side_info(nm):
+        r = runs[nm]
+        cfg = r["cfg"]
+        dx = cfg["dx"]
+        kx = 2.0 * math.pi / (cfg["nx"] * dx)
+        ky = 2.0 * math.pi / (cfg["ny"] * dx)
+        th = math.tanh(1.0 / (ky * cfg["delta"]))
+        bx_asym = cfg["B0"] * th
+        a_lobe = 1.0 - th * th
+        n_lobe = 1.0 + cfg["ns"] * a_lobe
+        t_up = cfg["beta"] * cfg["B0"] * cfg["B0"] * 0.5 / 2.0
+        t_lobe = (t_up + a_lobe * 0.5 * cfg["B0"] * cfg["B0"] * 0.5) / n_lobe
+        va_lobe = bx_asym / math.sqrt(n_lobe)
+        pert = cfg["pert"]
+        p_bx, p_by = (pert * (ky / kx), pert) if cfg["pert_mode"] == 0 else (pert, pert * (kx / ky))
+        eb_pert = 0.5 * cfg["B0"] * cfg["B0"] * 0.25 * (p_bx * p_bx + p_by * p_by)
+        f0 = r["series"][0]["flux_range"]
+        df = r["series"][-1]["flux_range"] - f0
+        sr = summary_runs[nm]
+        return {
+            "name": nm,
+            "Lx": cfg["nx"] * dx,
+            "Ly": cfg["ny"] * dx,
+            "guide": cfg["guide"],
+            "pert_mode": cfg["pert_mode"],
+            "kx": kx,
+            "ky": ky,
+            "p_bx": p_bx,
+            "p_by": p_by,
+            "eb_pert": eb_pert,
+            "F0": f0,
+            "dF": df,
+            "dF_over_F0": df / f0,
+            "dEb": sr["dEb"],
+            "dEi_over_dEk": sr["dEi_over_dEk"],
+            "VA_lobe": va_lobe,
+            "beta_tot_lobe_Bx": 4.0 * n_lobe * t_lobe / (bx_asym * bx_asym),
+            "beta_tot_lobe_Btot": 4.0 * n_lobe * t_lobe / (bx_asym * bx_asym + (cfg["guide"] * cfg["B0"]) ** 2),
+        }
+
+    ly12_comparison = {}
+    for pkey, n6, n12 in (
+        ("g025_Lx10", "s2d_g025_nx80_p64_fix", "s2d_ly12_g025_nx80_p64_fix"),
+        ("g025_Lx18", "s2d_g025_nx144_p64_fix", "s2d_ly12_g025_nx144_p64_fix"),
+        ("g100_Lx10", "s2d_g100_nx80_p64_fix", "s2d_ly12_g100_nx80_p64_fix"),
+        ("g100_Lx18", "s2d_g100_nx144_p64_fix", "s2d_ly12_g100_nx144_p64_fix"),
+    ):
+        a = ly_side_info(n6)
+        b = ly_side_info(n12)
+        if a["pert_mode"] != 1 or b["pert_mode"] != 1:
+            fail(f"expected pert_mode=1 in Ly comparison {pkey}")
+        dx = runs[n6]["cfg"]["dx"]
+        ana_f0_ratio = 2.0 * math.exp(-0.5 * dx * dx * (b["ky"] ** 2 - a["ky"] ** 2))
+        if abs(b["p_by"] / a["p_by"] - 2.0) > 1e-12:
+            fail(f"expected doubled seed p_by for pert_mode=1 in {pkey}")
+        if abs(b["F0"] / a["F0"] - ana_f0_ratio) > 1e-5:
+            fail(f"F0 ratio mismatch in {pkey}: {b['F0']/a['F0']} vs {ana_f0_ratio}")
+        ly12_comparison[pkey] = {
+            "Ly6": a,
+            "Ly12": b,
+            "matched_initial_flux": False,
+            "p_by_ratio": b["p_by"] / a["p_by"],
+            "eb_pert_ratio": b["eb_pert"] / a["eb_pert"],
+            "F0_ratio": b["F0"] / a["F0"],
+            "F0_analytic_filter_ratio": ana_f0_ratio,
+            "dF_raw_ratio": b["dF"] / a["dF"],
+            "dF_over_F0_ratio": b["dF_over_F0"] / a["dF_over_F0"],
+        }
+
     return {
         "n_runs": len(runs),
         "unit_tests": unit_lines,
@@ -805,6 +976,8 @@ def validate_controls(controls, by_cp):
         "spec_fixed_2d_t0": spec_fixed_t0,
         "pert_ablation": pert_ablation,
         "p0_breathing": p0_breathing,
+        "outflow_timing": outflow_timing,
+        "ly12_comparison": ly12_comparison,
         "runs": summary_runs,
     }
 
@@ -960,6 +1133,27 @@ def run_tamper_tests(shards, controls, summary, geom, by_cp, dm):
         compare_nested(summary, bad)
     expect_fail("spectra_t0_R2_tamper", t17)
 
+    # 18. Common-time peak-e outflow ratio tamper (must not swap in separate-max ratio)
+    def t18():
+        bad = copy.deepcopy(summary)
+        bad["controls"]["outflow_timing"]["s2d_ly12"]["s2d_ly12_g100_nx80_p64_fix"]["ratio_at_pke"] = 1.0761
+        compare_nested(summary, bad)
+    expect_fail("outflow_common_time_ratio_tamper", t18)
+
+    # 19. Late-time t=150 outflow reversal tamper in Ly=6, Lx=10, g=0.25
+    def t19():
+        bad = copy.deepcopy(summary)
+        bad["controls"]["outflow_timing"]["s2d_ly6_g025"]["s2d_g025_nx80_p64_fix"]["u_i_end_VA"] = 0.0498
+        compare_nested(summary, bad)
+    expect_fail("outflow_t150_reversal_tamper", t19)
+
+    # 20. Ly=12 initial-flux-normalized dF gain tamper (must not swap in raw gain)
+    def t20():
+        bad = copy.deepcopy(summary)
+        bad["controls"]["ly12_comparison"]["g100_Lx10"]["dF_over_F0_ratio"] = 4.4719
+        compare_nested(summary, bad)
+    expect_fail("ly12_normalized_dF_tamper", t20)
+
     return len(tests), tests
 
 
@@ -1041,7 +1235,7 @@ def main():
         print(
             f"  {nm}: dEb={r['dEb']:+.5e} dEt={100*r['dEtot_over_abs_dEb']:.1f}% "
             f"i/e={r['dEi_over_dEk']:.3f} dF={r['dF']:+.5f} "
-            f"uout=({r['u_out_i']:.4f},{r['u_out_e']:.4f}) EzXO={r['EzXO_pk_Bx2']:.4f}"
+            f"uout_sepmax=({r['u_out_i']:.4f},{r['u_out_e']:.4f}) EzXO={r['EzXO_pk_Bx2']:.4f}"
         )
     nb_t0 = sorted({spectra_t0[str(c)][sp]["n_bins"] for c in range(8) for sp in ("ion", "elec")})
     mr_t0 = [spectra_t0[str(c)][sp]["maxw_R2"] for c in range(8) for sp in ("ion", "elec")]
@@ -1059,7 +1253,7 @@ def main():
             f"  {lbl:5s}: p_bx={r['p_bx']:.5f} eb_pert={r['eb_pert']:.4e} "
             f"dEb={r['dEb']:+.4e} ({r['abs_dEb_reduction_vs_orig']:.2f}x) "
             f"Ez_t1*={r['EzXO_t1_Bx2']:+.4f} Ez_pk*={r['EzXO_pk_Bx2']:.4f} "
-            f"dF={r['dF']:+.5f} uout=({r['u_out_i']:.4f},{r['u_out_e']:.4f})"
+            f"dF={r['dF']:+.5f} uout_sepmax=({r['u_out_i']:.4f},{r['u_out_e']:.4f})"
         )
     print("p0_breathing_full_series:")
     for gkey, lbls in (("g025", ("orig", "mj", "mjjr")), ("g100", ("orig", "mjjr"))):
@@ -1067,6 +1261,37 @@ def main():
             b = ctrl_summary["p0_breathing"][gkey][lbl]
             red = "" if lbl == "orig" else f" min_loss_red={100*b['min_loss_reduction_frac']:.1f}% rms_red={100*b['rms_reduction_frac']:.1f}%"
             print(f"  {gkey}_{lbl:4s}: dEb_min={b['dEb_min']:+.3e} (t={b['t_min']:.2f}) dEb_end={b['dEb_end']:+.3e} p2p={b['peak_to_peak']:.3e} rms={b['rms']:.3e}{red}")
+    print("outflow_timing_sep_max_vs_common_time:")
+    for gname in ("s2d_ly6_g025", "s2d_ly6_g100", "s2d_ly12", "c3d_p32_fix"):
+        entries = list(ctrl_summary["outflow_timing"][gname].values())
+        same = sum(1 for e in entries if e["same_peak_snap"])
+        rsep = [e["ratio_sep_max"] for e in entries]
+        rpke = [e["ratio_at_pke"] for e in entries]
+        rend = [e["ratio_end"] for e in entries]
+        hall = max(e["bz_hall_q_max"] for e in entries)
+        print(
+            f"  {gname:13s}: same_pk={same}/{len(entries)} "
+            f"sep_max_R=[{min(rsep):.3f},{max(rsep):.3f}] "
+            f"pke_R=[{min(rpke):.3f},{max(rpke):.3f}] "
+            f"end_R=[{min(rend):+.3f},{max(rend):+.3f}] "
+            f"max|bz_hall_q|={hall:.4f}"
+        )
+    ot6_nx80 = ctrl_summary["outflow_timing"]["s2d_ly6_g025"]["s2d_g025_nx80_p64_fix"]
+    print(f"  ly6_Lx10_g025_t150: u_i={ot6_nx80['u_i_end_VA']:+.4f}VA u_e={ot6_nx80['u_e_end_VA']:+.4f}VA (both reversed)")
+    for nm, e in ctrl_summary["outflow_timing"]["s2d_ly12"].items():
+        print(
+            f"  {nm}: sep_max=({e['u_i_sep_max_VA']:.4f}@{e['t_u_i_max']:.2f},{e['u_e_sep_max_VA']:.4f}@{e['t_u_e_max']:.2f}) "
+            f"R_sep={e['ratio_sep_max']:.3f} R_pke={e['ratio_at_pke']:.3f} R_t150={e['ratio_end']:.3f}"
+        )
+    print("ly12_vs_ly6_pert_mode1_confound:")
+    for pkey in ("g025_Lx10", "g025_Lx18", "g100_Lx10", "g100_Lx18"):
+        p = ctrl_summary["ly12_comparison"][pkey]
+        print(
+            f"  {pkey}: p_by=({p['Ly6']['p_by']:.5f}->{p['Ly12']['p_by']:.5f},{p['p_by_ratio']:.3f}x) "
+            f"F0=({p['Ly6']['F0']:.5f}->{p['Ly12']['F0']:.5f},{p['F0_ratio']:.3f}x) "
+            f"dF_raw={p['dF_raw_ratio']:.2f}x dF/F0={p['dF_over_F0_ratio']:.2f}x "
+            f"matched_F0={p['matched_initial_flux']}"
+        )
     print(f"tamper_tests={passed}/{len(tests)}")
     for name, status in tests:
         print(f"  TAMPER {name}: {status}")

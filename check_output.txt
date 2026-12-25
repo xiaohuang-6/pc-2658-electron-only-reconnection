@@ -17,46 +17,61 @@ strata_summary:
   c=6 Lx=14 g=1.00 t=116.68 dEb32=-1.162849e-04 Eb_p/|dEb|=0.646 dEt16/32=(19.3%,9.9%) dEi/dEk=(0.905->1.042) dF32=+0.00382 Rpk=0.0192 MB_R2=(0.99979,0.99980)
   c=7 Lx=18 g=1.00 t=150.00 dEb32=-1.652066e-04 Eb_p/|dEb|=0.705 dEt16/32=(17.8%,9.3%) dEi/dEk=(0.881->1.011) dF32=+0.00451 Rpk=0.0140 MB_R2=(0.99976,0.99997)
 key_controls:
-  p0_3d_g025_p32_orig: dEb=-3.49341e-05 dEt=15.1% i/e=0.720 dF=+0.00078 uout=(0.0001,0.0004) EzXO=0.0939
-  p0_3d_g025_p32_mj: dEb=-2.31232e-05 dEt=23.9% i/e=0.592 dF=+0.00079 uout=(0.0001,0.0003) EzXO=0.0496
-  p0_3d_g025_p32_mjjr: dEb=-2.01664e-05 dEt=25.4% i/e=0.554 dF=+0.00076 uout=(0.0001,0.0003) EzXO=0.0900
-  p0_3d_g100_p32_orig: dEb=-3.92940e-06 dEt=117.9% i/e=0.058 dF=+0.00041 uout=(0.0001,0.0009) EzXO=0.0698
-  p0_3d_g100_p32_mjjr: dEb=+3.83970e-06 dEt=132.9% i/e=3.995 dF=+0.00071 uout=(0.0002,0.0007) EzXO=0.1255
-  c4_3d_p16_fix: dEb=-1.36425e-05 dEt=74.3% i/e=1.585 dF=+0.00096 uout=(0.0028,0.0037) EzXO=0.1845
-  c4_3d_p32_fix: dEb=-1.27022e-05 dEt=39.7% i/e=1.673 dF=+0.00158 uout=(0.0028,0.0029) EzXO=0.1722
-  c4_3d_p64_fix: dEb=-1.06151e-05 dEt=21.9% i/e=2.670 dF=+0.00126 uout=(0.0029,0.0034) EzXO=0.1294
-  c4_3d_p96_fix: dEb=-1.15482e-05 dEt=12.9% i/e=2.705 dF=+0.00111 uout=(0.0026,0.0034) EzXO=0.1412
-  c3_3d_p32_orig_t45: dEb=-1.79719e-04 dEt=2.8% i/e=1.840 dF=-0.00094 uout=(0.0110,0.0140) EzXO=0.5570
-  c3_3d_p32_jp_t45: dEb=-1.83118e-04 dEt=2.6% i/e=1.983 dF=+0.00030 uout=(0.0112,0.0133) EzXO=0.1203
-  c3_3d_p32_pm1_t45: dEb=-4.52589e-05 dEt=10.2% i/e=1.068 dF=+0.00043 uout=(0.0039,0.0044) EzXO=0.0934
-  c3_3d_p32_fix_t45: dEb=-2.85874e-05 dEt=15.9% i/e=1.071 dF=+0.00043 uout=(0.0038,0.0044) EzXO=0.0859
-  c3_3d_p32_fixe1_t45: dEb=-2.86022e-05 dEt=16.0% i/e=1.069 dF=+0.00064 uout=(0.0038,0.0044) EzXO=0.0717
-  c7_3d_p32_orig_t45: dEb=-7.99603e-05 dEt=5.0% i/e=2.816 dF=-0.00018 uout=(0.0097,0.0115) EzXO=0.4921
-  c7_3d_p32_fix_t45: dEb=-8.96750e-06 dEt=49.2% i/e=2.372 dF=+0.00016 uout=(0.0033,0.0041) EzXO=0.1105
-  s2d_g025_nx256_p64_orig: dEb=-8.74027e-04 dEt=3.7% i/e=1.866 dF=-0.00001 uout=(0.0228,0.0270) EzXO=0.7736
-  s2d_g025_nx256_p64_fix: dEb=-7.30491e-05 dEt=43.2% i/e=0.915 dF=+0.00438 uout=(0.0049,0.0063) EzXO=0.1676
-  s2d_g100_nx256_p64_orig: dEb=-4.18649e-04 dEt=6.9% i/e=1.507 dF=+0.00066 uout=(0.0197,0.0216) EzXO=0.6456
-  s2d_g100_nx256_p64_fix: dEb=-2.18006e-05 dEt=134.5% i/e=0.731 dF=+0.00161 uout=(0.0036,0.0044) EzXO=0.4977
-  s2d_ly12_g025_nx144_p64_fix: dEb=-2.04386e-04 dEt=7.8% i/e=1.267 dF=+0.01925 uout=(0.0117,0.0144) EzXO=0.1394
-  s2d_ly12_g100_nx144_p64_fix: dEb=-9.91813e-05 dEt=16.2% i/e=1.231 dF=+0.01436 uout=(0.0125,0.0123) EzXO=0.2803
-  s2d_g100_nx48_p64_fix: dEb=-2.30341e-05 dEt=120.2% i/e=0.450 dF=+0.00238 uout=(0.0030,0.0040) EzXO=0.2813
-  s2d_g100_nx48_p128_fix: dEb=-2.44600e-05 dEt=58.4% i/e=1.025 dF=+0.00207 uout=(0.0029,0.0036) EzXO=0.2227
+  p0_3d_g025_p32_orig: dEb=-3.49341e-05 dEt=15.1% i/e=0.720 dF=+0.00078 uout_sepmax=(0.0001,0.0004) EzXO=0.0939
+  p0_3d_g025_p32_mj: dEb=-2.31232e-05 dEt=23.9% i/e=0.592 dF=+0.00079 uout_sepmax=(0.0001,0.0003) EzXO=0.0496
+  p0_3d_g025_p32_mjjr: dEb=-2.01664e-05 dEt=25.4% i/e=0.554 dF=+0.00076 uout_sepmax=(0.0001,0.0003) EzXO=0.0900
+  p0_3d_g100_p32_orig: dEb=-3.92940e-06 dEt=117.9% i/e=0.058 dF=+0.00041 uout_sepmax=(0.0001,0.0009) EzXO=0.0698
+  p0_3d_g100_p32_mjjr: dEb=+3.83970e-06 dEt=132.9% i/e=3.995 dF=+0.00071 uout_sepmax=(0.0002,0.0007) EzXO=0.1255
+  c4_3d_p16_fix: dEb=-1.36425e-05 dEt=74.3% i/e=1.585 dF=+0.00096 uout_sepmax=(0.0028,0.0037) EzXO=0.1845
+  c4_3d_p32_fix: dEb=-1.27022e-05 dEt=39.7% i/e=1.673 dF=+0.00158 uout_sepmax=(0.0028,0.0029) EzXO=0.1722
+  c4_3d_p64_fix: dEb=-1.06151e-05 dEt=21.9% i/e=2.670 dF=+0.00126 uout_sepmax=(0.0029,0.0034) EzXO=0.1294
+  c4_3d_p96_fix: dEb=-1.15482e-05 dEt=12.9% i/e=2.705 dF=+0.00111 uout_sepmax=(0.0026,0.0034) EzXO=0.1412
+  c3_3d_p32_orig_t45: dEb=-1.79719e-04 dEt=2.8% i/e=1.840 dF=-0.00094 uout_sepmax=(0.0110,0.0140) EzXO=0.5570
+  c3_3d_p32_jp_t45: dEb=-1.83118e-04 dEt=2.6% i/e=1.983 dF=+0.00030 uout_sepmax=(0.0112,0.0133) EzXO=0.1203
+  c3_3d_p32_pm1_t45: dEb=-4.52589e-05 dEt=10.2% i/e=1.068 dF=+0.00043 uout_sepmax=(0.0039,0.0044) EzXO=0.0934
+  c3_3d_p32_fix_t45: dEb=-2.85874e-05 dEt=15.9% i/e=1.071 dF=+0.00043 uout_sepmax=(0.0038,0.0044) EzXO=0.0859
+  c3_3d_p32_fixe1_t45: dEb=-2.86022e-05 dEt=16.0% i/e=1.069 dF=+0.00064 uout_sepmax=(0.0038,0.0044) EzXO=0.0717
+  c7_3d_p32_orig_t45: dEb=-7.99603e-05 dEt=5.0% i/e=2.816 dF=-0.00018 uout_sepmax=(0.0097,0.0115) EzXO=0.4921
+  c7_3d_p32_fix_t45: dEb=-8.96750e-06 dEt=49.2% i/e=2.372 dF=+0.00016 uout_sepmax=(0.0033,0.0041) EzXO=0.1105
+  s2d_g025_nx256_p64_orig: dEb=-8.74027e-04 dEt=3.7% i/e=1.866 dF=-0.00001 uout_sepmax=(0.0228,0.0270) EzXO=0.7736
+  s2d_g025_nx256_p64_fix: dEb=-7.30491e-05 dEt=43.2% i/e=0.915 dF=+0.00438 uout_sepmax=(0.0049,0.0063) EzXO=0.1676
+  s2d_g100_nx256_p64_orig: dEb=-4.18649e-04 dEt=6.9% i/e=1.507 dF=+0.00066 uout_sepmax=(0.0197,0.0216) EzXO=0.6456
+  s2d_g100_nx256_p64_fix: dEb=-2.18006e-05 dEt=134.5% i/e=0.731 dF=+0.00161 uout_sepmax=(0.0036,0.0044) EzXO=0.4977
+  s2d_ly12_g025_nx144_p64_fix: dEb=-2.04386e-04 dEt=7.8% i/e=1.267 dF=+0.01925 uout_sepmax=(0.0117,0.0144) EzXO=0.1394
+  s2d_ly12_g100_nx144_p64_fix: dEb=-9.91813e-05 dEt=16.2% i/e=1.231 dF=+0.01436 uout_sepmax=(0.0125,0.0123) EzXO=0.2803
+  s2d_g100_nx48_p64_fix: dEb=-2.30341e-05 dEt=120.2% i/e=0.450 dF=+0.00238 uout_sepmax=(0.0030,0.0040) EzXO=0.2813
+  s2d_g100_nx48_p128_fix: dEb=-2.44600e-05 dEt=58.4% i/e=1.025 dF=+0.00207 uout_sepmax=(0.0029,0.0036) EzXO=0.2227
 spectra_t0_vs_end_ppc32:
   t=0:   n_bins=[4, 5] MB_R2=[0.99979,0.99993] PL_R2=[0.97297,0.97984]
   t=end: n_bins=[4, 5] MB_R2=[0.99973,1.00000] PL_R2=[0.97052,0.98213]
 pert_ablation_c3:
-  orig : p_bx=0.24000 eb_pert=1.1650e-04 dEb=-1.7972e-04 (1.00x) Ez_t1*=-0.0964 Ez_pk*=0.5570 dF=-0.00094 uout=(0.0110,0.0140)
-  jp   : p_bx=0.24000 eb_pert=1.1650e-04 dEb=-1.8312e-04 (0.98x) Ez_t1*=+0.0086 Ez_pk*=0.1203 dF=+0.00030 uout=(0.0112,0.0133)
-  pm1  : p_bx=0.08000 eb_pert=1.2944e-05 dEb=-4.5259e-05 (3.97x) Ez_t1*=+0.0154 Ez_pk*=0.0934 dF=+0.00043 uout=(0.0039,0.0044)
-  fix  : p_bx=0.08000 eb_pert=1.2944e-05 dEb=-2.8587e-05 (6.29x) Ez_t1*=-0.0062 Ez_pk*=0.0859 dF=+0.00043 uout=(0.0038,0.0044)
-  fixe1: p_bx=0.08000 eb_pert=1.2800e-05 dEb=-2.8602e-05 (6.28x) Ez_t1*=-0.0059 Ez_pk*=0.0717 dF=+0.00064 uout=(0.0038,0.0044)
+  orig : p_bx=0.24000 eb_pert=1.1650e-04 dEb=-1.7972e-04 (1.00x) Ez_t1*=-0.0964 Ez_pk*=0.5570 dF=-0.00094 uout_sepmax=(0.0110,0.0140)
+  jp   : p_bx=0.24000 eb_pert=1.1650e-04 dEb=-1.8312e-04 (0.98x) Ez_t1*=+0.0086 Ez_pk*=0.1203 dF=+0.00030 uout_sepmax=(0.0112,0.0133)
+  pm1  : p_bx=0.08000 eb_pert=1.2944e-05 dEb=-4.5259e-05 (3.97x) Ez_t1*=+0.0154 Ez_pk*=0.0934 dF=+0.00043 uout_sepmax=(0.0039,0.0044)
+  fix  : p_bx=0.08000 eb_pert=1.2944e-05 dEb=-2.8587e-05 (6.29x) Ez_t1*=-0.0062 Ez_pk*=0.0859 dF=+0.00043 uout_sepmax=(0.0038,0.0044)
+  fixe1: p_bx=0.08000 eb_pert=1.2800e-05 dEb=-2.8602e-05 (6.28x) Ez_t1*=-0.0059 Ez_pk*=0.0717 dF=+0.00064 uout_sepmax=(0.0038,0.0044)
 p0_breathing_full_series:
   g025_orig: dEb_min=-8.110e-05 (t=25.00) dEb_end=-3.493e-05 p2p=8.110e-05 rms=4.582e-05
   g025_mj  : dEb_min=-7.095e-05 (t=28.12) dEb_end=-2.312e-05 p2p=7.095e-05 rms=3.784e-05 min_loss_red=12.5% rms_red=17.4%
   g025_mjjr: dEb_min=-6.782e-05 (t=28.12) dEb_end=-2.017e-05 p2p=6.782e-05 rms=3.600e-05 min_loss_red=16.4% rms_red=21.4%
   g100_orig: dEb_min=-2.695e-05 (t=18.76) dEb_end=-3.929e-06 p2p=2.695e-05 rms=1.568e-05
   g100_mjjr: dEb_min=-2.006e-05 (t=21.88) dEb_end=+3.840e-06 p2p=2.390e-05 rms=9.921e-06 min_loss_red=25.6% rms_red=36.7%
-tamper_tests=17/17
+outflow_timing_sep_max_vs_common_time:
+  s2d_ly6_g025 : same_pk=3/6 sep_max_R=[0.750,0.891] pke_R=[0.714,0.891] end_R=[-3.408,+3.615] max|bz_hall_q|=0.0039
+  s2d_ly6_g100 : same_pk=0/6 sep_max_R=[0.692,0.811] pke_R=[0.621,0.790] end_R=[+0.599,+1.860] max|bz_hall_q|=0.0030
+  s2d_ly12     : same_pk=0/4 sep_max_R=[0.813,1.076] pke_R=[0.793,0.906] end_R=[+0.366,+1.959] max|bz_hall_q|=0.0030
+  c3d_p32_fix  : same_pk=3/8 sep_max_R=[0.741,0.976] pke_R=[0.682,0.862] end_R=[+0.782,+1.267] max|bz_hall_q|=0.0013
+  ly6_Lx10_g025_t150: u_i=-0.0046VA u_e=-0.0013VA (both reversed)
+  s2d_ly12_g025_nx80_p64_fix: sep_max=(0.0851@50.00,0.1008@43.76) R_sep=0.844 R_pke=0.836 R_t150=0.366
+  s2d_ly12_g025_nx144_p64_fix: sep_max=(0.0988@68.76,0.1216@81.24) R_sep=0.813 R_pke=0.793 R_t150=1.059
+  s2d_ly12_g100_nx80_p64_fix: sep_max=(0.0900@75.00,0.0837@37.52) R_sep=1.076 R_pke=0.846 R_t150=1.959
+  s2d_ly12_g100_nx144_p64_fix: sep_max=(0.1061@125.00,0.1046@137.48) R_sep=1.014 R_pke=0.906 R_t150=1.015
+ly12_vs_ly6_pert_mode1_confound:
+  g025_Lx10: p_by=(0.04800->0.09600,2.000x) F0=(0.01811->0.03646,2.013x) dF_raw=4.44x dF/F0=2.21x matched_F0=False
+  g025_Lx18: p_by=(0.02667->0.05333,2.000x) F0=(0.01816->0.03655,2.013x) dF_raw=2.22x dF/F0=1.10x matched_F0=False
+  g100_Lx10: p_by=(0.04800->0.09600,2.000x) F0=(0.01811->0.03646,2.013x) dF_raw=4.47x dF/F0=2.22x matched_F0=False
+  g100_Lx18: p_by=(0.02667->0.05333,2.000x) F0=(0.01816->0.03655,2.013x) dF_raw=3.89x dF/F0=1.93x matched_F0=False
+tamper_tests=20/20
   TAMPER manifest_size_mismatch: REJECTED
   TAMPER missing_shard: REJECTED
   TAMPER incomplete_case: REJECTED
@@ -74,3 +89,6 @@ tamper_tests=17/17
   TAMPER pert_ablation_dEb_tamper: REJECTED
   TAMPER p0_breathing_min_loss_tamper: REJECTED
   TAMPER spectra_t0_R2_tamper: REJECTED
+  TAMPER outflow_common_time_ratio_tamper: REJECTED
+  TAMPER outflow_t150_reversal_tamper: REJECTED
+  TAMPER ly12_normalized_dF_tamper: REJECTED
