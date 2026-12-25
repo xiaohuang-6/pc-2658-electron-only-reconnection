@@ -1,0 +1,58 @@
+PC-002658 VERIFICATION: PASS
+data_files_gz=8 total_gz_bytes=10688159 total_raw_bytes=33599428
+cases=512/512 failed=0 snapshots=16896 non_finite=0
+max_gauss=8.673617e-19 max_divB=2.639151e-17 max_etot_resid=1.054700e-10 max_random_resid=1.000000e-11
+max_dP=3.923343e-06 max_eb0_analytic_err=3.438408e-11 max_elsasser=0.0
+spec_sum_i=[1.982063,1.982445] spec_sum_e=[1.982063,1.982445] n_avg=1.982227
+lobe_beta_e=0.179904 lobe_beta_tot=0.359807 sheet_thermal_frac=0.9342 filter_dEb=-6.894174e-05
+Pe_deficit_box=-0.0608 Pe_sheet_P_over_nT=0.92908 dil_e_sheet=0.971492 dil_net_Jz=0.985091
+controls_verified=93 max_work_err=6.689030e-21 compat_c0=3.000e-10 compat_c4=0.000e+00
+strata_summary:
+  c=0 Lx=6 g=0.25 t=50.00 dEb32=-8.358499e-05 Eb_p/|dEb|=0.279 dEt16/32=(12.1%,6.2%) dEi/dEk=(0.869->0.981) dF32=+0.00187 Rpk=0.0170 MB_R2=(0.99978,0.99996)
+  c=1 Lx=10 g=0.25 t=83.32 dEb32=-1.665889e-04 Eb_p/|dEb|=0.264 dEt16/32=(10.1%,5.2%) dEi/dEk=(1.032->1.160) dF32=+0.00414 Rpk=0.0300 MB_R2=(0.99980,1.00000)
+  c=2 Lx=14 g=0.25 t=116.68 dEb32=-2.796419e-04 Eb_p/|dEb|=0.268 dEt16/32=(8.8%,4.6%) dEi/dEk=(1.102->1.222) dF32=+0.00577 Rpk=0.0276 MB_R2=(0.99984,0.99999)
+  c=3 Lx=18 g=0.25 t=150.00 dEb32=-3.856148e-04 Eb_p/|dEb|=0.302 dEt16/32=(8.2%,4.2%) dEi/dEk=(1.169->1.299) dF32=+0.00701 Rpk=0.0157 MB_R2=(0.99992,0.99995)
+  c=4 Lx=6 g=1.00 t=50.00 dEb32=-2.199908e-05 Eb_p/|dEb|=1.059 dEt16/32=(41.1%,22.1%) dEi/dEk=(0.850->1.057) dF32=+0.00082 Rpk=0.0173 MB_R2=(0.99986,0.99993)
+  c=5 Lx=10 g=1.00 t=83.32 dEb32=-6.747548e-05 Eb_p/|dEb|=0.652 dEt16/32=(23.3%,11.8%) dEi/dEk=(0.923->1.093) dF32=+0.00291 Rpk=0.0231 MB_R2=(0.99973,0.99999)
+  c=6 Lx=14 g=1.00 t=116.68 dEb32=-1.162849e-04 Eb_p/|dEb|=0.646 dEt16/32=(19.3%,9.9%) dEi/dEk=(0.905->1.042) dF32=+0.00382 Rpk=0.0192 MB_R2=(0.99979,0.99980)
+  c=7 Lx=18 g=1.00 t=150.00 dEb32=-1.652066e-04 Eb_p/|dEb|=0.705 dEt16/32=(17.8%,9.3%) dEi/dEk=(0.881->1.011) dF32=+0.00451 Rpk=0.0140 MB_R2=(0.99976,0.99997)
+key_controls:
+  p0_3d_g025_p32_orig: dEb=-3.49341e-05 dEt=15.1% i/e=0.720 dF=+0.00078 uout=(0.0001,0.0004) EzXO=0.0939
+  p0_3d_g025_p32_mj: dEb=-2.31232e-05 dEt=23.9% i/e=0.592 dF=+0.00079 uout=(0.0001,0.0003) EzXO=0.0496
+  p0_3d_g025_p32_mjjr: dEb=-2.01664e-05 dEt=25.4% i/e=0.554 dF=+0.00076 uout=(0.0001,0.0003) EzXO=0.0900
+  p0_3d_g100_p32_orig: dEb=-3.92940e-06 dEt=117.9% i/e=0.058 dF=+0.00041 uout=(0.0001,0.0009) EzXO=0.0698
+  p0_3d_g100_p32_mjjr: dEb=+3.83970e-06 dEt=132.9% i/e=3.995 dF=+0.00071 uout=(0.0002,0.0007) EzXO=0.1255
+  c4_3d_p16_fix: dEb=-1.36425e-05 dEt=74.3% i/e=1.585 dF=+0.00096 uout=(0.0028,0.0037) EzXO=0.1845
+  c4_3d_p32_fix: dEb=-1.27022e-05 dEt=39.7% i/e=1.673 dF=+0.00158 uout=(0.0028,0.0029) EzXO=0.1722
+  c4_3d_p64_fix: dEb=-1.06151e-05 dEt=21.9% i/e=2.670 dF=+0.00126 uout=(0.0029,0.0034) EzXO=0.1294
+  c4_3d_p96_fix: dEb=-1.15482e-05 dEt=12.9% i/e=2.705 dF=+0.00111 uout=(0.0026,0.0034) EzXO=0.1412
+  c3_3d_p32_orig_t45: dEb=-1.79719e-04 dEt=2.8% i/e=1.840 dF=-0.00094 uout=(0.0110,0.0140) EzXO=0.5570
+  c3_3d_p32_jp_t45: dEb=-1.83118e-04 dEt=2.6% i/e=1.983 dF=+0.00030 uout=(0.0112,0.0133) EzXO=0.1203
+  c3_3d_p32_pm1_t45: dEb=-4.52589e-05 dEt=10.2% i/e=1.068 dF=+0.00043 uout=(0.0039,0.0044) EzXO=0.0934
+  c3_3d_p32_fix_t45: dEb=-2.85874e-05 dEt=15.9% i/e=1.071 dF=+0.00043 uout=(0.0038,0.0044) EzXO=0.0859
+  c3_3d_p32_fixe1_t45: dEb=-2.86022e-05 dEt=16.0% i/e=1.069 dF=+0.00064 uout=(0.0038,0.0044) EzXO=0.0717
+  c7_3d_p32_orig_t45: dEb=-7.99603e-05 dEt=5.0% i/e=2.816 dF=-0.00018 uout=(0.0097,0.0115) EzXO=0.4921
+  c7_3d_p32_fix_t45: dEb=-8.96750e-06 dEt=49.2% i/e=2.372 dF=+0.00016 uout=(0.0033,0.0041) EzXO=0.1105
+  s2d_g025_nx256_p64_orig: dEb=-8.74027e-04 dEt=3.7% i/e=1.866 dF=-0.00001 uout=(0.0228,0.0270) EzXO=0.7736
+  s2d_g025_nx256_p64_fix: dEb=-7.30491e-05 dEt=43.2% i/e=0.915 dF=+0.00438 uout=(0.0049,0.0063) EzXO=0.1676
+  s2d_g100_nx256_p64_orig: dEb=-4.18649e-04 dEt=6.9% i/e=1.507 dF=+0.00066 uout=(0.0197,0.0216) EzXO=0.6456
+  s2d_g100_nx256_p64_fix: dEb=-2.18006e-05 dEt=134.5% i/e=0.731 dF=+0.00161 uout=(0.0036,0.0044) EzXO=0.4977
+  s2d_ly12_g025_nx144_p64_fix: dEb=-2.04386e-04 dEt=7.8% i/e=1.267 dF=+0.01925 uout=(0.0117,0.0144) EzXO=0.1394
+  s2d_ly12_g100_nx144_p64_fix: dEb=-9.91813e-05 dEt=16.2% i/e=1.231 dF=+0.01436 uout=(0.0125,0.0123) EzXO=0.2803
+  s2d_g100_nx48_p64_fix: dEb=-2.30341e-05 dEt=120.2% i/e=0.450 dF=+0.00238 uout=(0.0030,0.0040) EzXO=0.2813
+  s2d_g100_nx48_p128_fix: dEb=-2.44600e-05 dEt=58.4% i/e=1.025 dF=+0.00207 uout=(0.0029,0.0036) EzXO=0.2227
+tamper_tests=14/14
+  TAMPER manifest_size_mismatch: REJECTED
+  TAMPER missing_shard: REJECTED
+  TAMPER incomplete_case: REJECTED
+  TAMPER gauss_law_violation: REJECTED
+  TAMPER divB_violation: REJECTED
+  TAMPER Etot_residual_mismatch: REJECTED
+  TAMPER random_energy_mismatch: REJECTED
+  TAMPER spectrum_density_sum_drift: REJECTED
+  TAMPER nonzero_elsasser_in_reconnection: REJECTED
+  TAMPER analytic_Eb0_mismatch: REJECTED
+  TAMPER control_work_err_violation: REJECTED
+  TAMPER compat_archive_mismatch: REJECTED
+  TAMPER summary_dEb_tamper: REJECTED
+  TAMPER summary_heating_ratio_tamper: REJECTED
