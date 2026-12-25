@@ -309,6 +309,8 @@ def validate_shards(shards, geom):
             P0 = r["series"][0]["P"]
             for s in r["series"]:
                 total_snaps += 1
+                if "bz_hall_q" in s:
+                    fail("unexpected Hall quadrupole diagnostic in archive")
                 for k in (
                     "t", "Eb", "Ee", "gauss", "divB", "flux_range",
                     "Ez_sheet_mean", "Etot", "Elsasser_plus", "Elsasser_minus",
@@ -330,6 +332,9 @@ def validate_shards(shards, geom):
                     fail(f"Etot residual too large: {et_res}")
                 for sp in (0, 1):
                     sd = s["species"][sp]
+                    for banned in ("ux_sin1", "jet_max_zavg", "jet_max_zsm"):
+                        if banned in sd:
+                            fail(f"unexpected signed outflow diagnostic {banned} in archive")
                     for k in ("kinetic", "bulk", "random", "tail_frame", "jet_max", "JdotE"):
                         if not math.isfinite(sd[k]):
                             non_finite += 1
@@ -367,8 +372,31 @@ def validate_shards(shards, geom):
         "max_elsasser_abs": max_els,
         "spectrum_sum_i": [spec_min[0], spec_max[0]],
         "spectrum_sum_e": [spec_min[1], spec_max[1]],
+        "has_signed_outflow": False,
     }
     return by_cp, inv
+
+
+def fit_spectrum_pts(h):
+    pts = []
+    for b in range(80):
+        E = bin_center(b)
+        dE = bin_width(b)
+        if E >= 0.006 and h[b] >= 1e-6:
+            pts.append((E, h[b] / dE))
+    slm, _, r2m, _ = ols([p[0] for p in pts], [math.log(p[1] / math.sqrt(p[0])) for p in pts])
+    slp, _, r2p, sep = ols([math.log(p[0]) for p in pts], [math.log(p[1]) for p in pts])
+    return {
+        "n_bins": len(pts),
+        "E_min": pts[0][0],
+        "E_max": pts[-1][0],
+        "decades": math.log10(pts[-1][0] / pts[0][0]),
+        "maxw_T": -1.0 / slm,
+        "maxw_R2": r2m,
+        "pl_p": -slp,
+        "pl_p_se": sep,
+        "pl_R2": r2p,
+    }
 
 
 def compute_archive_stats(by_cp, geom):
@@ -378,6 +406,7 @@ def compute_archive_stats(by_cp, geom):
     strata = {}
     fixed_t50 = {}
     spectra = {}
+    spectra_t0 = {}
     guide_welch = {}
     early_jump = {}
 
@@ -477,30 +506,15 @@ def compute_archive_stats(by_cp, geom):
                 "dEtot_over_abs_dEb": dEt50 / abs(dEb50),
                 "dF": dF50,
             }
-        # Spectra fits at terminal (ppc=32)
+        # Spectra fits at t=0 and terminal (ppc=32)
         rs32 = by_cp[(c, 32)]
         spectra[str(c)] = {}
+        spectra_t0[str(c)] = {}
         for sp, nm in ((0, "ion"), (1, "elec")):
-            h = [statistics.mean(r["series"][-1]["species"][sp]["spectrum"][b] for r in rs32) for b in range(80)]
-            pts = []
-            for b in range(80):
-                E = bin_center(b)
-                dE = bin_width(b)
-                if E >= 0.006 and h[b] >= 1e-6:
-                    pts.append((E, h[b] / dE))
-            slm, _, r2m, _ = ols([p[0] for p in pts], [math.log(p[1] / math.sqrt(p[0])) for p in pts])
-            slp, _, r2p, sep = ols([math.log(p[0]) for p in pts], [math.log(p[1]) for p in pts])
-            spectra[str(c)][nm] = {
-                "n_bins": len(pts),
-                "E_min": pts[0][0],
-                "E_max": pts[-1][0],
-                "decades": math.log10(pts[-1][0] / pts[0][0]),
-                "maxw_T": -1.0 / slm,
-                "maxw_R2": r2m,
-                "pl_p": -slp,
-                "pl_p_se": sep,
-                "pl_R2": r2p,
-            }
+            h0 = [statistics.mean(r["series"][0]["species"][sp]["spectrum"][b] for r in rs32) for b in range(80)]
+            h1 = [statistics.mean(r["series"][-1]["species"][sp]["spectrum"][b] for r in rs32) for b in range(80)]
+            spectra_t0[str(c)][nm] = fit_spectrum_pts(h0)
+            spectra[str(c)][nm] = fit_spectrum_pts(h1)
 
     for a in range(4):
         r0 = by_cp[(a, 32)]
@@ -523,7 +537,7 @@ def compute_archive_stats(by_cp, geom):
             "dEi_dEk_diff": rat_d, "dEi_dEk_se": rat_se, "dEi_dEk_t": rat_t,
         }
 
-    return strata, fixed_t50, spectra, guide_welch, early_jump
+    return strata, fixed_t50, spectra, spectra_t0, guide_welch, early_jump
 
 
 def validate_controls(controls, by_cp):
@@ -648,29 +662,138 @@ def validate_controls(controls, by_cp):
             fail(f"{cname} failed exact archive match: {merr}")
         compat[cname] = merr
 
-    # Fixed 2D spectral fits
+    # Fixed 2D spectral fits at t=0 and t=end
     spec_fixed = {}
+    spec_fixed_t0 = {}
     for nm in ("s2d_g025_nx144_p64_spec", "s2d_g100_nx144_p64_spec"):
+        s0 = runs[nm]["series"][0]
         s1 = runs[nm]["series"][-1]
         spec_fixed[nm] = {}
+        spec_fixed_t0[nm] = {}
         for sp, lbl in ((0, "ion"), (1, "elec")):
-            h = s1["species"][sp]["spectrum"]
-            pts = []
-            for b in range(80):
-                E = bin_center(b)
-                dE = bin_width(b)
-                if E >= 0.006 and h[b] >= 1e-6:
-                    pts.append((E, h[b] / dE))
-            slm, _, r2m, _ = ols([p[0] for p in pts], [math.log(p[1] / math.sqrt(p[0])) for p in pts])
-            slp, _, r2p, sep = ols([math.log(p[0]) for p in pts], [math.log(p[1]) for p in pts])
-            spec_fixed[nm][lbl] = {
-                "n_bins": len(pts),
-                "maxw_T": -1.0 / slm,
-                "maxw_R2": r2m,
-                "pl_p": -slp,
-                "pl_p_se": sep,
-                "pl_R2": r2p,
-            }
+            fit0 = fit_spectrum_pts(s0["species"][sp]["spectrum"])
+            fit1 = fit_spectrum_pts(s1["species"][sp]["spectrum"])
+            spec_fixed_t0[nm][lbl] = {k: fit0[k] for k in ("n_bins", "maxw_T", "maxw_R2", "pl_p", "pl_p_se", "pl_R2")}
+            spec_fixed[nm][lbl] = {k: fit1[k] for k in ("n_bins", "maxw_T", "maxw_R2", "pl_p", "pl_p_se", "pl_R2")}
+
+    # Stepwise perturbation-seed ablation metrics (explicitly separating J_pert from pert_mode=1)
+    def seed_info(nm):
+        r = runs[nm]
+        cfg = r["cfg"]
+        ky = 2.0 * math.pi / (cfg["ny"] * cfg["dx"])
+        kx = 2.0 * math.pi / (cfg["nx"] * cfg["dx"])
+        bx_asym = cfg["B0"] * math.tanh(1.0 / (ky * cfg["delta"]))
+        bx2 = bx_asym * bx_asym
+        pert = cfg["pert"]
+        if cfg["pert_mode"] == 0:
+            p_bx = pert * (ky / kx)
+            p_by = pert
+        else:
+            p_bx = pert
+            p_by = pert * (kx / ky)
+        ez_mod = (1.0 + 0.5 * 0.15 * 0.15) if (cfg["nz"] > 1 and cfg["fix_e1"] == 0) else 1.0
+        eb_pert = 0.5 * cfg["B0"] * cfg["B0"] * 0.25 * (p_bx * p_bx + p_by * p_by) * ez_mod
+        sr = summary_runs[nm]
+        return {
+            "pert_mode": cfg["pert_mode"],
+            "fix_jpert": cfg["fix_jpert"],
+            "mj": cfg["mj"],
+            "fix_jrel": cfg["fix_jrel"],
+            "fix_e1": cfg["fix_e1"],
+            "p_bx": p_bx,
+            "p_by": p_by,
+            "eb_pert": eb_pert,
+            "dEb": sr["dEb"],
+            "dF": sr["dF"],
+            "EzXO_t1_Bx2": r["series"][1]["Ez_XO"] / bx2,
+            "EzXO_pk_Bx2": sr["EzXO_pk_Bx2"],
+            "u_out_i": sr["u_out_i"],
+            "u_out_e": sr["u_out_e"],
+        }
+
+    pert_ablation = {
+        "c3_3d_p32_t45": {
+            lbl: seed_info(nm)
+            for lbl, nm in (
+                ("orig", "c3_3d_p32_orig_t45"),
+                ("jp", "c3_3d_p32_jp_t45"),
+                ("pm1", "c3_3d_p32_pm1_t45"),
+                ("fix", "c3_3d_p32_fix_t45"),
+                ("fixe1", "c3_3d_p32_fixe1_t45"),
+            )
+        },
+        "c0_3d_p32": {
+            lbl: seed_info(nm)
+            for lbl, nm in (("orig", "c0_3d_p32_orig"), ("jp", "c0_3d_p32_jp"), ("fix", "c0_3d_p32_fix"))
+        },
+        "c4_3d_p32": {
+            lbl: seed_info(nm)
+            for lbl, nm in (("orig", "c4_3d_p32_orig"), ("jp", "c4_3d_p32_jp"), ("fix", "c4_3d_p32_fix"))
+        },
+        "c7_3d_p32_t45": {
+            lbl: seed_info(nm)
+            for lbl, nm in (("orig", "c7_3d_p32_orig_t45"), ("fix", "c7_3d_p32_fix_t45"))
+        },
+        "s2d_g025_nx256_p64": {
+            lbl: seed_info(nm)
+            for lbl, nm in (("orig", "s2d_g025_nx256_p64_orig"), ("fix", "s2d_g025_nx256_p64_fix"))
+        },
+        "s2d_g100_nx256_p64": {
+            lbl: seed_info(nm)
+            for lbl, nm in (("orig", "s2d_g100_nx256_p64_orig"), ("fix", "s2d_g100_nx256_p64_fix"))
+        },
+    }
+    for grp, dgrp in pert_ablation.items():
+        d0 = dgrp["orig"]["dEb"]
+        p0 = dgrp["orig"]["p_bx"]
+        e0 = dgrp["orig"]["eb_pert"]
+        for lbl, rec in dgrp.items():
+            rec["abs_dEb_reduction_vs_orig"] = abs(d0) / abs(rec["dEb"])
+            rec["p_bx_ratio_orig_over_run"] = p0 / rec["p_bx"]
+            rec["eb_pert_ratio_orig_over_run"] = e0 / rec["eb_pert"]
+
+    # Full-series oscillatory metrics for pert=0 Harris breathing controls
+    def breathing_stats(nm):
+        r = runs[nm]
+        eb0 = r["series"][0]["Eb"]
+        ds = [s["Eb"] - eb0 for s in r["series"]]
+        ts = [s["t"] for s in r["series"]]
+        imin = min(range(len(ds)), key=lambda i: ds[i])
+        imax = max(range(len(ds)), key=lambda i: ds[i])
+        return {
+            "n_snaps": len(ds),
+            "t_end": ts[-1],
+            "dEb_end": ds[-1],
+            "dEb_min": ds[imin],
+            "t_min": ts[imin],
+            "dEb_max": ds[imax],
+            "t_max": ts[imax],
+            "peak_to_peak": ds[imax] - ds[imin],
+            "mean": statistics.mean(ds),
+            "rms": math.sqrt(statistics.mean(x * x for x in ds)),
+        }
+
+    p0_breathing = {
+        "g025": {
+            "orig": breathing_stats("p0_3d_g025_p32_orig"),
+            "mj": breathing_stats("p0_3d_g025_p32_mj"),
+            "mjjr": breathing_stats("p0_3d_g025_p32_mjjr"),
+        },
+        "g100": {
+            "orig": breathing_stats("p0_3d_g100_p32_orig"),
+            "mjjr": breathing_stats("p0_3d_g100_p32_mjjr"),
+        },
+    }
+    for gkey, gd in p0_breathing.items():
+        base = gd["orig"]
+        for lbl, rec in gd.items():
+            if lbl == "orig":
+                continue
+            rec["min_loss_reduction_frac"] = 1.0 - rec["dEb_min"] / base["dEb_min"]
+            rec["peak_to_peak_reduction_frac"] = 1.0 - rec["peak_to_peak"] / base["peak_to_peak"]
+            rec["rms_reduction_frac"] = 1.0 - rec["rms"] / base["rms"]
+            rec["mean_reduction_frac"] = 1.0 - rec["mean"] / base["mean"]
+            rec["end_signed_change_frac"] = 1.0 - rec["dEb_end"] / base["dEb_end"]
 
     return {
         "n_runs": len(runs),
@@ -679,6 +802,9 @@ def validate_controls(controls, by_cp):
         "max_dgamma_split_err": max_split_err,
         "compat_max_err": compat,
         "spec_fixed_2d": spec_fixed,
+        "spec_fixed_2d_t0": spec_fixed_t0,
+        "pert_ablation": pert_ablation,
+        "p0_breathing": p0_breathing,
         "runs": summary_runs,
     }
 
@@ -813,6 +939,27 @@ def run_tamper_tests(shards, controls, summary, geom, by_cp, dm):
         compare_nested(summary, bad)
     expect_fail("summary_heating_ratio_tamper", t14)
 
+    # 15. Perturbation ablation dEb attribution tamper
+    def t15():
+        bad = copy.deepcopy(summary)
+        bad["controls"]["pert_ablation"]["c3_3d_p32_t45"]["jp"]["dEb"] = -4.52589e-5
+        compare_nested(summary, bad)
+    expect_fail("pert_ablation_dEb_tamper", t15)
+
+    # 16. Oscillatory pert=0 breathing max-loss tamper
+    def t16():
+        bad = copy.deepcopy(summary)
+        bad["controls"]["p0_breathing"]["g100"]["mjjr"]["dEb_min"] = 0.0
+        compare_nested(summary, bad)
+    expect_fail("p0_breathing_min_loss_tamper", t16)
+
+    # 17. t=0 archive spectrum R^2 tamper
+    def t17():
+        bad = copy.deepcopy(summary)
+        bad["spectra_t0_ppc32"]["0"]["elec"]["maxw_R2"] = 0.90
+        compare_nested(summary, bad)
+    expect_fail("spectra_t0_R2_tamper", t17)
+
     return len(tests), tests
 
 
@@ -828,7 +975,7 @@ def main():
 
     geom = analytic_geometry()
     by_cp, inv = validate_shards(shards, geom)
-    strata, fixed_t50, spectra, guide_welch, early_jump = compute_archive_stats(by_cp, geom)
+    strata, fixed_t50, spectra, spectra_t0, guide_welch, early_jump = compute_archive_stats(by_cp, geom)
     ctrl_summary = validate_controls(controls, by_cp)
 
     recomputed = {
@@ -837,6 +984,7 @@ def main():
         "invariants": inv,
         "strata": strata,
         "fixed_t50": fixed_t50,
+        "spectra_t0_ppc32": spectra_t0,
         "spectra_terminal_ppc32": spectra,
         "guide_welch_ppc32": guide_welch,
         "early_jump_ppc32": early_jump,
@@ -859,7 +1007,7 @@ def main():
     print(f"data_files_gz={len(dm['files'])} total_gz_bytes={dm['total_gz_bytes']} total_raw_bytes={dm['total_raw_bytes']}")
     print(f"cases={inv['complete_cases']}/{inv['total_cases']} failed={inv['failed_cases']} snapshots={inv['total_snapshots']} non_finite={inv['non_finite_count']}")
     print(f"max_gauss={inv['max_gauss']:.6e} max_divB={inv['max_divB']:.6e} max_etot_resid={inv['max_etot_resid']:.6e} max_random_resid={inv['max_random_resid']:.6e}")
-    print(f"max_dP={inv['max_dP']:.6e} max_eb0_analytic_err={inv['max_eb0_analytic_err']:.6e} max_elsasser={inv['max_elsasser_abs']:.1f}")
+    print(f"max_dP={inv['max_dP']:.6e} max_eb0_analytic_err={inv['max_eb0_analytic_err']:.6e} max_elsasser={inv['max_elsasser_abs']:.1f} archive_signed_outflow={inv['has_signed_outflow']}")
     print(f"spec_sum_i=[{inv['spectrum_sum_i'][0]:.6f},{inv['spectrum_sum_i'][1]:.6f}] spec_sum_e=[{inv['spectrum_sum_e'][0]:.6f},{inv['spectrum_sum_e'][1]:.6f}] n_avg={geom['n_avg']:.6f}")
     print(f"lobe_beta_e={geom['beta_e_lobe_Bx']:.6f} lobe_beta_tot={geom['beta_tot_lobe_Bx']:.6f} sheet_thermal_frac={geom['thermal_sheet_frac']:.4f} filter_dEb={geom['filter_dEb']:.6e}")
     print(f"Pe_deficit_box={geom['Pe_deficit_rel']:.4f} Pe_sheet_P_over_nT={geom['sheet_center_Pe_over_nT']:.5f} dil_e_sheet={geom['sheet_center_dil_e']:.6f} dil_net_Jz={geom['sheet_center_dil_net_Jz']:.6f}")
@@ -895,6 +1043,30 @@ def main():
             f"i/e={r['dEi_over_dEk']:.3f} dF={r['dF']:+.5f} "
             f"uout=({r['u_out_i']:.4f},{r['u_out_e']:.4f}) EzXO={r['EzXO_pk_Bx2']:.4f}"
         )
+    nb_t0 = sorted({spectra_t0[str(c)][sp]["n_bins"] for c in range(8) for sp in ("ion", "elec")})
+    mr_t0 = [spectra_t0[str(c)][sp]["maxw_R2"] for c in range(8) for sp in ("ion", "elec")]
+    pr_t0 = [spectra_t0[str(c)][sp]["pl_R2"] for c in range(8) for sp in ("ion", "elec")]
+    nb_t1 = sorted({spectra[str(c)][sp]["n_bins"] for c in range(8) for sp in ("ion", "elec")})
+    mr_t1 = [spectra[str(c)][sp]["maxw_R2"] for c in range(8) for sp in ("ion", "elec")]
+    pr_t1 = [spectra[str(c)][sp]["pl_R2"] for c in range(8) for sp in ("ion", "elec")]
+    print("spectra_t0_vs_end_ppc32:")
+    print(f"  t=0:   n_bins={nb_t0} MB_R2=[{min(mr_t0):.5f},{max(mr_t0):.5f}] PL_R2=[{min(pr_t0):.5f},{max(pr_t0):.5f}]")
+    print(f"  t=end: n_bins={nb_t1} MB_R2=[{min(mr_t1):.5f},{max(mr_t1):.5f}] PL_R2=[{min(pr_t1):.5f},{max(pr_t1):.5f}]")
+    print("pert_ablation_c3:")
+    for lbl in ("orig", "jp", "pm1", "fix", "fixe1"):
+        r = ctrl_summary["pert_ablation"]["c3_3d_p32_t45"][lbl]
+        print(
+            f"  {lbl:5s}: p_bx={r['p_bx']:.5f} eb_pert={r['eb_pert']:.4e} "
+            f"dEb={r['dEb']:+.4e} ({r['abs_dEb_reduction_vs_orig']:.2f}x) "
+            f"Ez_t1*={r['EzXO_t1_Bx2']:+.4f} Ez_pk*={r['EzXO_pk_Bx2']:.4f} "
+            f"dF={r['dF']:+.5f} uout=({r['u_out_i']:.4f},{r['u_out_e']:.4f})"
+        )
+    print("p0_breathing_full_series:")
+    for gkey, lbls in (("g025", ("orig", "mj", "mjjr")), ("g100", ("orig", "mjjr"))):
+        for lbl in lbls:
+            b = ctrl_summary["p0_breathing"][gkey][lbl]
+            red = "" if lbl == "orig" else f" min_loss_red={100*b['min_loss_reduction_frac']:.1f}% rms_red={100*b['rms_reduction_frac']:.1f}%"
+            print(f"  {gkey}_{lbl:4s}: dEb_min={b['dEb_min']:+.3e} (t={b['t_min']:.2f}) dEb_end={b['dEb_end']:+.3e} p2p={b['peak_to_peak']:.3e} rms={b['rms']:.3e}{red}")
     print(f"tamper_tests={passed}/{len(tests)}")
     for name, status in tests:
         print(f"  TAMPER {name}: {status}")
